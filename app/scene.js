@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {FACES,model,turn,solved,dragAngle,dragTurn} from './model.mjs';
+import {FACES,model,turn,solved,dragAngle,dragTurn,settleAngle,settleDuration} from './model.mjs';
 
 export function sceneFor(host,onMove){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(36,1,.1,70);
@@ -32,7 +32,7 @@ export function sceneFor(host,onMove){
   for(const c of cells)if(c.p[m.axis]===m.side)pivot.add(pieces[c.id]);return pivot;};
  const setAngle=(pivot,i,angle)=>{pivot.rotation[['x','y','z'][i]]=angle;};
  function settle(pivot,m,from,target,apply,duration){
-  return new Promise(done=>{active={pivot,m,from,target,apply,ms:duration,done,start:performance.now()};});
+  return new Promise(done=>{active={pivot,m,from,target,apply,ms:duration,done,start:null};});
  }
  const down=e=>{
   if(pointer||active||e.button!==0||!e.isPrimary)return;
@@ -76,20 +76,29 @@ export function sceneFor(host,onMove){
   if(!p.pivot)return;
   const dir=e.type==='pointerup'?dragTurn(p.angle):0;
   const m={axis:p.chosen.axis,side:p.chosen.side,dir};
-  if(!dir){void settle(p.pivot,m,p.angle,0,false,reduced.matches?1:180);return;}
-  onMove(m,()=>settle(p.pivot,m,p.angle,dir*quarter,true,reduced.matches?1:270));
+  const target=dir*quarter;
+  // Start at the exact pose currently on screen. The final pointer position
+  // decides whether to turn, but must not jump the mesh before the next frame.
+  const from=p.drawnAngle??0;
+  setAngle(p.pivot,m.axis,from);
+  const duration=settleDuration(from,target,reduced.matches);
+  if(!dir){void settle(p.pivot,m,from,0,false,duration);return;}
+  onMove(m,()=>settle(p.pivot,m,from,target,true,duration));
  }
  canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',preview);
  canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
  function draw(now){
-  if(active){const q=active,t=T.MathUtils.clamp((now-q.start)/q.ms,0,1),k=1-(1-t)**3;
-   setAngle(q.pivot,q.m.axis,T.MathUtils.lerp(q.from,q.target,k));
+  if(active){const q=active;q.start??=now;
+   const t=q.ms===0?1:T.MathUtils.clamp((now-q.start)/q.ms,0,1);
+   setAngle(q.pivot,q.m.axis,settleAngle(q.from,q.target,t));
    if(t===1){
     for(const g of [...q.pivot.children])root.add(g);root.remove(q.pivot);
     if(q.apply)cells=turn(cells,q.m);sync();active=null;q.done(solved(cells));
    }
   }
-  renderer.render(scene,camera);frame=requestAnimationFrame(draw);
+  renderer.render(scene,camera);
+  if(pointer?.pivot)pointer.drawnAngle=pointer.angle;
+  frame=requestAnimationFrame(draw);
  }
  frame=requestAnimationFrame(draw);
  return {locked:()=>Boolean(pointer||active),
