@@ -9,7 +9,7 @@ npm test
 npm run build
 ```
 
-O build estático fica em `out/`. Embaralhar prepara um novo jogo; Desfazer reverte movimentos do jogador (não o embaralhamento). Arraste fora do cubo para orbitar ou arraste um adesivo para girar a camada. As teclas F/R/U/B/L/D giram as faces; com Shift, invertem o giro.
+O build estático fica em `out/`. Embaralhar prepara um novo jogo; Desfazer reverte movimentos do jogador (não o embaralhamento). Arraste fora do cubo para orbitar. Ao arrastar uma peça, a camada acompanha o gesto e encaixa ao soltar; arrastes curtos voltam sem contar um movimento. As teclas F/R/U/B/L/D giram as faces; com Shift, invertem o giro.
 
 ## Referências pesquisadas
 

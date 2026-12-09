@@ -25,3 +25,5 @@ export function shuffle(n=22,random=Math.random){
  const a=[];while(a.length<n){const f=FACES[Math.floor(random()*6)];if(a.at(-1)?.axis===f.axis)continue;a.push({axis:f.axis,side:f.side,dir:random()<.5?-1:1});}return a;
 }
 export function notation(m){const f=FACES.find(f=>f.axis===m.axis&&f.side===m.side);return f?f.key+(m.dir===-f.side?'':"′"):({0:'M',1:'E',2:'S'})[m.axis]+(m.dir<0?"′":'');}
+export function dragAngle(distance,travel){return Math.max(-1.45,Math.min(1.45,distance/travel*Math.PI/2));}
+export function dragTurn(angle){return Math.abs(angle)>=.33?Math.sign(angle):0;}
