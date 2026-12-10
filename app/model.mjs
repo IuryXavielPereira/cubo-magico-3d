@@ -3,7 +3,7 @@ export const FACES=[
  {key:'R',name:'Direita',axis:0,side:1,color:'#fa4e64'},
  {key:'U',name:'Cima',axis:1,side:1,color:'#f8f6ff'},
  {key:'B',name:'Trás',axis:2,side:-1,color:'#4d82ff'},
- {key:'L',name:'Esquerda',axis:0,side:-1,color:'#ff913e'},
+ {key:'L',name:'Esquerda',axis:0,side:-1,color:'#000000'},
  {key:'D',name:'Baixo',axis:1,side:-1,color:'#ffd852'}
 ];
 export function model(){
